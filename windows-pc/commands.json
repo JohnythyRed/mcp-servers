@@ -1,0 +1,19 @@
+{
+  "_comment": "PowerShell whitelist for run_command. Fixed scripts only - the model picks a name, never passes text. level: read | action | risky (risky is refused until approvals exist).",
+  "disk_space":      {"level": "read",   "description": "Free and used space on all drives (GB)",
+                      "ps": "Get-PSDrive -PSProvider FileSystem | Where-Object Used | ForEach-Object { '{0}: used {1:N0} GB, free {2:N0} GB' -f $_.Name, ($_.Used/1GB), ($_.Free/1GB) }"},
+  "top_processes":   {"level": "read",   "description": "10 processes using the most memory",
+                      "ps": "Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 10 | ForEach-Object { '{0} (pid {1}): {2:N0} MB' -f $_.ProcessName, $_.Id, ($_.WorkingSet64/1MB) }"},
+  "network_status":  {"level": "read",   "description": "Network adapters, link speed and IPv4 addresses",
+                      "ps": "Get-NetAdapter | Where-Object Status -eq 'Up' | ForEach-Object { $ip = (Get-NetIPAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).IPAddress -join ', '; '{0}: {1}, {2}' -f $_.Name, $_.LinkSpeed, $ip }"},
+  "tailscale_status":{"level": "read",   "description": "Tailscale peers and their state",
+                      "ps": "& \"$env:ProgramFiles\\Tailscale\\tailscale.exe\" status"},
+  "uptime":          {"level": "read",   "description": "Time since the last boot",
+                      "ps": "$u = (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime; '{0} d {1} h {2} min' -f $u.Days, $u.Hours, $u.Minutes"},
+  "jarvis_services": {"level": "read",   "description": "State of the Jarvis Scheduled Tasks on this PC",
+                      "ps": "Get-ScheduledTask -TaskName 'Jarvis*' | ForEach-Object { '{0}: {1}' -f $_.TaskName, $_.State }"},
+  "lock_screen":     {"level": "action", "description": "Lock the Windows session (unlock needs Jan)",
+                      "ps": "rundll32.exe user32.dll,LockWorkStation"},
+  "empty_recycle_bin": {"level": "risky", "description": "Empty the recycle bin (permanent)",
+                      "ps": "Clear-RecycleBin -Force"}
+}

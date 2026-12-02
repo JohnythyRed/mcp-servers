@@ -1,0 +1,8 @@
+{
+  "chrome":     {"title": "Google Chrome",      "cmd": ["%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"]},
+  "edge":       {"title": "Microsoft Edge",     "cmd": ["%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"]},
+  "steam":      {"title": "Steam",              "cmd": ["%ProgramFiles(x86)%\\Steam\\steam.exe"]},
+  "notepad":    {"title": "Poznámkový blok",    "cmd": ["notepad.exe"]},
+  "calculator": {"title": "Kalkulačka",         "cmd": ["calc.exe"]},
+  "explorer":   {"title": "Průzkumník souborů", "cmd": ["explorer.exe"]}
+}

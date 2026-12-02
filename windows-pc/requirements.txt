@@ -1,0 +1,9 @@
+# PC MCP server – own venv (pc\mcp\.venv), separate from the PC agent so the two never break each other.
+mcp==2.3.0
+uvicorn==0.54.0
+psutil==7.2.2
+pycaw==20260927
+comtypes==1.5.0
+nvidia-ml-py==12.560.30
+python-dotenv==1.0.1
+uiautomation==2.0.29

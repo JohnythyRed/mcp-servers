@@ -1,0 +1,27 @@
+# Homelab MCP server. Internal only: no ports, no Tailscale sidecar – only containers on the shared
+# Docker networks can reach it. Agent Studio connects to:
+#   http://homelab-mcp-app-1:8000/mcp        read + reversible actions   (HOMELAB_MCP_TOKEN)
+#   http://homelab-mcp-app-1:8000/admin/mcp  risky actions, every call approved by a human (HOMELAB_MCP_ADMIN_TOKEN)
+services:
+  app:
+    build: .
+    image: homelab-mcp:local
+    env_file: .env                     # tokens only, never in Git (see .env.example)
+    environment:
+      - TZ=Europe/Prague
+    volumes:
+      - ./data:/data                   # calls.jsonl = audit log of every tool call
+      - ../litellm/config.yaml:/litellm/config.yaml:ro   # model catalog (read-only)
+      - ../.git:/git/stacks:ro         # git history only, for secret_scan
+    # one network per app it talks to – nothing else is reachable
+    networks: [ai, control, monitoring, media, gitea, paperless]
+    mem_limit: 256m
+    restart: unless-stopped
+
+networks:
+  ai: {external: true}
+  control: {external: true, name: control_default}
+  monitoring: {external: true}
+  media: {external: true}
+  gitea: {external: true, name: gitea_default}
+  paperless: {external: true, name: paperless_default}
